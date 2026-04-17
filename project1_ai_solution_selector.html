@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Solution Selector — Enterprise Decision Framework</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f5f5f3;
+      color: #1a1a1a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+      max-width: 640px;
+    }
+
+    header h1 {
+      font-size: 26px;
+      font-weight: 600;
+      color: #111;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 15px;
+      color: #666;
+      line-height: 1.5;
+    }
+
+    .badge-built {
+      display: inline-block;
+      background: #e6f1fb;
+      color: #0c447c;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      letter-spacing: 0.03em;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #e0dfd8;
+      padding: 2rem;
+      width: 100%;
+      max-width: 680px;
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: #eee;
+      border-radius: 4px;
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-fill {
+      height: 4px;
+      background: #185fa5;
+      border-radius: 4px;
+      transition: width 0.35s ease;
+    }
+
+    .step-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: #999;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .question {
+      font-size: 19px;
+      font-weight: 500;
+      color: #111;
+      margin-bottom: 1.5rem;
+      line-height: 1.4;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+
+    .opt-btn {
+      background: #fff;
+      border: 1px solid #d8d6cf;
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .opt-btn:hover {
+      background: #f7f7f5;
+      border-color: #aaa;
+    }
+
+    .opt-btn.selected {
+      border: 2px solid #185fa5;
+      background: #e6f1fb;
+    }
+
+    .opt-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #111;
+      margin-bottom: 3px;
+    }
+
+    .opt-desc {
+      font-size: 12px;
+      color: #777;
+      line-height: 1.4;
+    }
+
+    .back-btn {
+      font-size: 13px;
+      color: #888;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      margin-bottom: 1.25rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .back-btn:hover { color: #111; }
+
+    /* Result styles */
+    .result-badge {
+      display: inline-block;
+      background: #e6f1fb;
+      color: #0c447c;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .result-title {
+      font-size: 24px;
+      font-weight: 600;
+      color: #111;
+      margin-bottom: 10px;
+    }
+
+    .result-why {
+      font-size: 14px;
+      color: #555;
+      line-height: 1.7;
+      margin-bottom: 1.25rem;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 1.25rem;
+    }
+
+    .kpi-card {
+      background: #f5f5f3;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: #888;
+      margin-bottom: 2px;
+    }
+
+    .kpi-val {
+      font-size: 15px;
+      font-weight: 600;
+      color: #111;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #888;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #eee;
+      margin: 1rem 0;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 1rem;
+    }
+
+    .tag {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+
+    .tag-ok { background: #eaf3de; color: #27500a; }
+    .tag-warn { background: #faeeda; color: #633806; }
+
+    .alt-card {
+      background: #f5f5f3;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 6px;
+    }
+
+    .alt-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #111;
+    }
+
+    .alt-why {
+      font-size: 12px;
+      color: #777;
+      margin-top: 2px;
+    }
+
+    .reset-btn {
+      margin-top: 1.25rem;
+      font-size: 13px;
+      background: none;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 8px 18px;
+      cursor: pointer;
+      color: #666;
+      transition: background 0.15s;
+    }
+
+    .reset-btn:hover { background: #f5f5f3; }
+
+    footer {
+      margin-top: 2rem;
+      font-size: 12px;
+      color: #aaa;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="badge-built">AI Analyst Portfolio — Project 1</div>
+    <h1>AI Solution Selector</h1>
+    <p>Answer 4 questions to determine the right AI architecture for your enterprise use case — including recommended guardrails, risks, and KPIs.</p>
+  </header>
+
+  <div class="card">
+    <div id="quiz-area"></div>
+  </div>
+
+  <footer>Built to demonstrate AI architecture decision-making for enterprise stakeholders.</footer>
+
+  <script>
+    const questions = [
+      {
+        id: "task_type",
+        text: "What type of task does your business need to accomplish?",
+        options: [
+          { label: "Generate or summarize content", desc: "Reports, summaries, drafts, translations", value: "generate" },
+          { label: "Answer questions from internal data", desc: "Q&A over documents, policies, knowledge bases", value: "qa" },
+          { label: "Automate a multi-step workflow", desc: "Tasks requiring decisions, loops, or tool use", value: "automate" },
+          { label: "Integrate with external systems", desc: "APIs, databases, apps like Salesforce or JIRA", value: "integrate" }
+        ]
+      },
+      {
+        id: "human_loop",
+        text: "How much human oversight is required during execution?",
+        options: [
+          { label: "High — humans review every step", desc: "Sensitive decisions or regulated industries", value: "high" },
+          { label: "Medium — review at key checkpoints", desc: "Automated but auditable", value: "medium" },
+          { label: "Low — fully automated is fine", desc: "Routine, low-risk tasks", value: "low" }
+        ]
+      },
+      {
+        id: "data_sensitivity",
+        text: "How sensitive is the data involved?",
+        options: [
+          { label: "Highly sensitive", desc: "PII, financial, health records, legal", value: "high" },
+          { label: "Internal / confidential", desc: "Business data not for public use", value: "medium" },
+          { label: "Low sensitivity", desc: "Public or non-regulated data", value: "low" }
+        ]
+      },
+      {
+        id: "complexity",
+        text: "How complex is the decision-making or reasoning required?",
+        options: [
+          { label: "Simple / predictable", desc: "Rule-based, consistent input/output", value: "simple" },
+          { label: "Moderate", desc: "Some branching logic, context-dependent", value: "moderate" },
+          { label: "Complex / dynamic", desc: "Multi-step reasoning, unpredictable inputs", value: "complex" }
+        ]
+      }
+    ];
+
+    const RESULTS = {
+      llm: {
+        title: "Large Language Model (LLM)",
+        badge: "Recommended approach",
+        why: "Your use case involves generating, summarizing, or reasoning over content with low automation needs and manageable risk. A standalone LLM call — via API or a chat interface — is the most cost-effective and maintainable solution. No orchestration overhead needed.",
+        kpis: [{ l: "Complexity", v: "Low–Med" }, { l: "Latency", v: "Fast" }, { l: "Cost tier", v: "Low" }],
+        guardrails: ["Input/output filtering", "Token limits", "Prompt injection protection"],
+        risks: ["Hallucination risk", "No real-time data"],
+        alts: [{ name: "RAG + LLM", why: "If you need answers grounded in your internal documents" }]
+      },
+      rag: {
+        title: "Retrieval-Augmented Generation (RAG)",
+        badge: "Recommended approach",
+        why: "Your use case needs the LLM to answer from your organization's proprietary knowledge base. RAG retrieves relevant documents at query time and injects them into the prompt — keeping responses grounded and accurate without fine-tuning the model.",
+        kpis: [{ l: "Complexity", v: "Medium" }, { l: "Latency", v: "Medium" }, { l: "Cost tier", v: "Low–Med" }],
+        guardrails: ["Data access controls", "Source attribution", "Chunk size limits"],
+        risks: ["Retrieval quality risk", "Stale documents"],
+        alts: [{ name: "Fine-tuned LLM", why: "If the domain vocabulary is highly specialized" }]
+      },
+      agent: {
+        title: "AI Agent",
+        badge: "Recommended approach",
+        why: "Your use case requires multi-step reasoning, autonomous decisions, and looping behavior. An AI Agent can plan, act, observe results, and adapt — ideal for workflows that can't be expressed as a single prompt. Use frameworks like LangGraph, AutoGen, or n8n for orchestration.",
+        kpis: [{ l: "Complexity", v: "High" }, { l: "Latency", v: "Slow" }, { l: "Cost tier", v: "High" }],
+        guardrails: ["Step-level logging", "Max iteration limits", "Human-in-the-loop checkpoints", "Rollback capability"],
+        risks: ["Cost overruns", "Runaway loops", "Opaque decisions"],
+        alts: [{ name: "Tools + LLM", why: "If only 1–2 external actions are needed, skip full agent overhead" }]
+      },
+      tools: {
+        title: "LLM + Tools",
+        badge: "Recommended approach",
+        why: "Your use case needs the LLM to call external systems (APIs, databases, calculators) but doesn't require full autonomous looping. Tool-calling gives the model structured access to real-world data and actions while keeping execution deterministic and auditable.",
+        kpis: [{ l: "Complexity", v: "Medium" }, { l: "Latency", v: "Medium" }, { l: "Cost tier", v: "Medium" }],
+        guardrails: ["Tool permission scoping", "Output validation", "Rate limiting", "Audit logging"],
+        risks: ["API dependency", "Tool misuse"],
+        alts: [{ name: "AI Agent", why: "If the workflow requires multiple sequential tool calls with planning" }]
+      },
+      mcp: {
+        title: "Model Context Protocol (MCP)",
+        badge: "Recommended approach",
+        why: "Your use case requires the AI to integrate deeply with multiple enterprise systems — CRMs, ticketing tools, databases — in a standardized, extensible way. MCP defines a protocol layer that lets models discover and call tools across services without bespoke integrations for each one.",
+        kpis: [{ l: "Complexity", v: "High" }, { l: "Latency", v: "Medium" }, { l: "Cost tier", v: "High" }],
+        guardrails: ["OAuth scoping per service", "Data residency controls", "Access audit trail", "PII redaction layer"],
+        risks: ["Complex setup", "Vendor lock-in risk", "Surface area for data leaks"],
+        alts: [{ name: "LLM + Tools", why: "If integrations are limited to 1–3 systems" }]
+      }
+    };
+
+    function getResult(answers) {
+      const { task_type, human_loop, data_sensitivity, complexity } = answers;
+      if (task_type === "integrate" || (task_type === "automate" && complexity === "complex" && human_loop !== "high")) return "mcp";
+      if (task_type === "automate" && complexity === "complex") return "agent";
+      if (task_type === "automate" || task_type === "integrate") return "tools";
+      if (task_type === "qa") return "rag";
+      return "llm";
+    }
+
+    let step = 0;
+    let answers = {};
+
+    function render() {
+      const area = document.getElementById("quiz-area");
+
+      if (step >= questions.length) {
+        const key = getResult(answers);
+        const res = RESULTS[key];
+        area.innerHTML = `
+          <span class="result-badge">${res.badge}</span>
+          <div class="result-title">${res.title}</div>
+          <div class="result-why">${res.why}</div>
+          <div class="kpi-grid">
+            ${res.kpis.map(k => `<div class="kpi-card"><div class="kpi-label">${k.l}</div><div class="kpi-val">${k.v}</div></div>`).join("")}
+          </div>
+          <hr class="divider">
+          <div class="section-title">Recommended guardrails</div>
+          <div class="tag-list">${res.guardrails.map(g => `<span class="tag tag-ok">${g}</span>`).join("")}</div>
+          <div class="section-title">Key risks to document</div>
+          <div class="tag-list">${res.risks.map(r => `<span class="tag tag-warn">${r}</span>`).join("")}</div>
+          ${res.alts.length ? `
+            <hr class="divider">
+            <div class="section-title">Also consider</div>
+            ${res.alts.map(a => `<div class="alt-card"><div class="alt-name">${a.name}</div><div class="alt-why">${a.why}</div></div>`).join("")}
+          ` : ""}
+          <br>
+          <button class="reset-btn" onclick="resetQuiz()">&#8592; Start over with a new use case</button>
+        `;
+        return;
+      }
+
+      const q = questions[step];
+      const pct = Math.round((step / questions.length) * 100);
+
+      area.innerHTML = `
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        ${step > 0 ? `<button class="back-btn" onclick="goBack()">&#8592; Back</button>` : ""}
+        <div class="step-label">Question ${step + 1} of ${questions.length}</div>
+        <div class="question">${q.text}</div>
+        <div class="options-grid">
+          ${q.options.map(o => `
+            <button class="opt-btn ${answers[q.id] === o.value ? 'selected' : ''}" onclick="select('${q.id}','${o.value}')">
+              <div class="opt-title">${o.label}</div>
+              <div class="opt-desc">${o.desc}</div>
+            </button>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function select(qid, val) {
+      answers[qid] = val;
+      step++;
+      render();
+    }
+
+    function goBack() {
+      step--;
+      render();
+    }
+
+    function resetQuiz() {
+      step = 0;
+      answers = {};
+      render();
+    }
+
+    render();
+  </script>
+
+</body>
+</html>
